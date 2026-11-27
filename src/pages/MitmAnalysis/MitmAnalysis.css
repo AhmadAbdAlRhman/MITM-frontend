@@ -1,0 +1,113 @@
+.mitm-analysis { display: flex; flex-direction: column; gap: var(--space-xl); }
+
+.mitm-analysis__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-green-dim);
+  border: 1px solid rgba(0,255,136,0.25);
+  border-radius: var(--radius-md);
+  color: var(--color-green);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mitm-analysis__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-md);
+}
+
+.mitm-analysis__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-2xl) var(--space-xl);
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.placeholder-icon { color: var(--color-text-muted); }
+
+.mitm-analysis__placeholder code {
+  background: var(--color-bg-elevated);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-accent);
+}
+
+.mitm-analysis__placeholder ul {
+  text-align: left;
+  list-style: disc;
+  padding-left: var(--space-xl);
+}
+
+.mitm-analysis__placeholder li {
+  margin: 4px 0;
+  color: var(--color-text-secondary);
+}
+
+.mitm-analysis__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+}
+
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.mode-card__icon--yellow { color: var(--color-yellow); }
+.mode-card__icon--accent { color: var(--color-accent); }
+
+.mode-card__description {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+.comparison-table-wrap { overflow-x: auto; }
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.comparison-table th {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.comparison-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.comparison-table__aspect {
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.comparison-table__http { color: var(--color-red); font-size: 12px; }
+.comparison-table__https { color: var(--color-green); font-size: 12px; }
+
+@media (max-width: 700px) {
+  .mitm-analysis__modes { grid-template-columns: 1fr; }
+}

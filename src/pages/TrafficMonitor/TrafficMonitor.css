@@ -1,0 +1,111 @@
+.traffic-monitor { display: flex; flex-direction: column; gap: var(--space-xl); }
+
+.traffic-monitor__notice {
+  padding: var(--space-md);
+  background: var(--color-purple-dim);
+  border: 1px solid rgba(123,104,238,0.3);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  color: var(--color-purple);
+  line-height: 1.6;
+}
+
+.traffic-monitor__notice code {
+  background: rgba(123,104,238,0.2);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.traffic-monitor__filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.filter-label {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.filter-buttons { display: flex; gap: 4px; }
+
+.filter-btn {
+  padding: 4px 10px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filter-btn:hover { border-color: var(--color-accent); color: var(--color-text-primary); }
+
+.filter-btn--active {
+  background: var(--color-accent-dim);
+  border-color: rgba(0,212,255,0.4);
+  color: var(--color-accent);
+}
+
+.traffic-table-wrap { overflow-x: auto; }
+
+.traffic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.traffic-table th {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.traffic-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.traffic-row { cursor: pointer; transition: background var(--transition-fast); }
+.traffic-row:hover { background: var(--color-bg-elevated); }
+.traffic-row--selected { background: var(--color-accent-dim); }
+
+.traffic-empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: var(--space-2xl) !important;
+}
+
+.code-block {
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-green);
+  overflow-x: auto;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 400px;
+  overflow-y: auto;
+}
