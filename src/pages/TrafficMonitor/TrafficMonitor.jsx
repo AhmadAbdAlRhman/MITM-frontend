@@ -1,51 +1,71 @@
-import { useState } from 'react';
-import { RefreshCw, Filter } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
-import { formatBytes, formatTimestamp, statusColor } from '../../utils/format';
+import ErrorAlert from '../../components/common/ErrorAlert';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
+import TrafficStats from './TrafficStats';
+import { fetchTraffic, fetchTrafficStats } from '../../api/services/trafficService';
+import { usePolling } from '../../hooks/usePolling';
+import { formatBytes, formatDuration, formatTimestamp, statusColor } from '../../utils/format';
 import './TrafficMonitor.css';
 
-// Demo traffic rows — clearly labeled as synthetic lab data
-const DEMO_ROWS = [
-  { id: 1, ts: new Date(Date.now()-10000).toISOString(), method:'GET',  url:'http://192.168.56.30:8080/api/health', status:200, reqSize:120,  resSize:148,  protocol:'HTTP/1.1', source:'Lab Client' },
-  { id: 2, ts: new Date(Date.now()-25000).toISOString(), method:'POST', url:'http://192.168.56.30:8080/api/login',  status:401, reqSize:342,  resSize:88,   protocol:'HTTP/1.1', source:'Lab Client' },
-  { id: 3, ts: new Date(Date.now()-40000).toISOString(), method:'GET',  url:'https://192.168.56.30:8443/api/data',  status:200, reqSize:98,   resSize:2048, protocol:'HTTP/2',   source:'Lab Client' },
-  { id: 4, ts: new Date(Date.now()-55000).toISOString(), method:'GET',  url:'http://192.168.56.30:8080/api/users',  status:403, reqSize:110,  resSize:72,   protocol:'HTTP/1.1', source:'Lab Script' },
-];
+const PAGE_SIZE = 20;
+const COLUMNS = ['Timestamp', 'Method', 'Path', 'Status', 'Duration', 'Source IP', 'Req Size', 'Res Size', 'Source', 'Proxy Mode'];
 
-export default function TrafficMonitor() {
+const matchesStatus = (status, filter) =>
+  filter === 'ALL' || Math.floor(status / 100) === Number(filter[0]);
+
+export default function TrafficMonitor({ refreshMs = 4000 }) {
+  const [page, setPage]                 = useState(0);
   const [filterMethod, setFilterMethod] = useState('ALL');
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [selected, setSelected]         = useState(null);
 
-  const filtered = DEMO_ROWS
+  const loadPage = useCallback(
+    () => fetchTraffic({ limit: PAGE_SIZE, offset: page * PAGE_SIZE }),
+    [page]
+  );
+  const traffic = usePolling(loadPage, refreshMs);
+  const stats = usePolling(fetchTrafficStats, refreshMs);
+
+  const rows = traffic.data?.data ?? [];
+  const total = traffic.data?.pagination?.total ?? null;
+  const totalPages = total === null ? null : Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // The log can shrink (e.g. backend restart) while we are on a later page.
+  useEffect(() => {
+    if (totalPages !== null && page >= totalPages) setPage(totalPages - 1);
+  }, [page, totalPages]);
+
+  const filtered = rows
     .filter(r => filterMethod === 'ALL' || r.method === filterMethod)
-    .filter(r => {
-      if (filterStatus === 'ALL') return true;
-      if (filterStatus === '2xx') return r.status >= 200 && r.status < 300;
-      if (filterStatus === '4xx') return r.status >= 400 && r.status < 500;
-      if (filterStatus === '5xx') return r.status >= 500;
-      return true;
-    });
+    .filter(r => matchesStatus(r.status, filterStatus));
+
+  const goToPage = (next) => {
+    setSelected(null);
+    setPage(next);
+  };
+
+  const refresh = () => {
+    traffic.refresh();
+    stats.refresh();
+  };
 
   return (
     <div className="traffic-monitor">
       <div className="page-header">
         <h2 className="page-title">Traffic Monitor</h2>
         <p className="page-subtitle">
-          Captured traffic from the authorized laboratory proxy.
-          <span className="demo-badge" style={{ marginLeft: 8 }}>Demo Data</span>
+          Requests recorded by the lab backend. Refreshes every {refreshMs / 1000}s
+          {traffic.updatedAt && ` · Last updated ${traffic.updatedAt.toLocaleTimeString('en-US', { hour12: false })}`}
         </p>
       </div>
 
-      <div className="traffic-monitor__notice">
-        <strong>Integration Status:</strong> Live traffic capture requires the authorized Kali proxy
-        to be running and the backend <code>/api/traffic</code> endpoint to be available.
-        The table below shows synthetic lab data for UI demonstration only.
-      </div>
+      <TrafficStats data={stats.data} loading={stats.loading} error={stats.error} onRetry={stats.refresh} />
 
       {/* Filters */}
-      <Card title="Filters">
+      <Card title="Filters" subtitle="Applied to the records on the current page only">
         <div className="traffic-monitor__filters">
           <div className="filter-group">
             <label className="filter-label">Method</label>
@@ -64,7 +84,7 @@ export default function TrafficMonitor() {
           <div className="filter-group">
             <label className="filter-label">Status</label>
             <div className="filter-buttons">
-              {['ALL','2xx','4xx','5xx'].map(s => (
+              {['ALL','2xx','3xx','4xx','5xx'].map(s => (
                 <button
                   key={s}
                   className={`filter-btn ${filterStatus === s ? 'filter-btn--active' : ''}`}
@@ -75,50 +95,71 @@ export default function TrafficMonitor() {
               ))}
             </div>
           </div>
-          <Button icon={RefreshCw} variant="secondary" size="sm">
+          <Button icon={RefreshCw} variant="secondary" size="sm" onClick={refresh}>
             Refresh
           </Button>
         </div>
       </Card>
 
+      {traffic.error && (
+        <ErrorAlert
+          title={traffic.data ? 'Refresh failed — showing the last received records' : 'Could not load traffic'}
+          message={traffic.error}
+          onRetry={traffic.refresh}
+        />
+      )}
+
       {/* Table */}
-      <Card title={`Requests (${filtered.length})`}>
-        <div className="traffic-table-wrap">
-          <table className="traffic-table" aria-label="Traffic log">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Method</th>
-                <th>URL</th>
-                <th>Status</th>
-                <th>Req Size</th>
-                <th>Res Size</th>
-                <th>Protocol</th>
-                <th>Source</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(row => (
-                <tr
-                  key={row.id}
-                  className={`traffic-row ${selected?.id === row.id ? 'traffic-row--selected' : ''}`}
-                  onClick={() => setSelected(selected?.id === row.id ? null : row)}
-                >
-                  <td className="font-mono text-secondary" style={{fontSize:11}}>{formatTimestamp(row.ts)}</td>
-                  <td><span className={`method-tag method-tag--${row.method.toLowerCase()}`}>{row.method}</span></td>
-                  <td className="font-mono" style={{fontSize:11, maxWidth:280, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{row.url}</td>
-                  <td><span className={`status-code status-code--${statusColor(row.status)}`}>{row.status}</span></td>
-                  <td className="font-mono text-secondary" style={{fontSize:11}}>{formatBytes(row.reqSize)}</td>
-                  <td className="font-mono text-secondary" style={{fontSize:11}}>{formatBytes(row.resSize)}</td>
-                  <td className="font-mono text-secondary" style={{fontSize:11}}>{row.protocol}</td>
-                  <td className="text-secondary" style={{fontSize:11}}>{row.source}</td>
-                </tr>
-              ))}
-              {filtered.length === 0 && (
-                <tr><td colSpan={8} className="traffic-empty">No matching requests</td></tr>
-              )}
-            </tbody>
-          </table>
+      <Card title={`Requests (${total ?? '—'})`}>
+        {traffic.loading && <LoadingSpinner label="Loading traffic..." />}
+        {traffic.data && (
+          <div className="traffic-table-wrap">
+            <table className="traffic-table" aria-label="Traffic log">
+              <thead>
+                <tr>{COLUMNS.map(c => <th key={c}>{c}</th>)}</tr>
+              </thead>
+              <tbody>
+                {filtered.map(row => (
+                  <tr
+                    key={row.requestId}
+                    className={`traffic-row ${selected?.requestId === row.requestId ? 'traffic-row--selected' : ''}`}
+                    onClick={() => setSelected(selected?.requestId === row.requestId ? null : row)}
+                  >
+                    <td className="traffic-cell--mono">{formatTimestamp(row.timestamp)}</td>
+                    <td><span className={`method-tag method-tag--${row.method.toLowerCase()}`}>{row.method}</span></td>
+                    <td className="traffic-cell--path" title={row.path}>{row.path}</td>
+                    <td>
+                      <span className={`status-code status-code--${statusColor(row.status)}`}>{row.status}</span>
+                      {row.aborted && <span className="traffic-aborted">aborted</span>}
+                    </td>
+                    <td className="traffic-cell--mono">{formatDuration(row.durationMs)}</td>
+                    <td className="traffic-cell--mono">{row.sourceIp ?? '—'}</td>
+                    <td className="traffic-cell--mono">{row.requestSizeBytes == null ? '—' : formatBytes(row.requestSizeBytes)}</td>
+                    <td className="traffic-cell--mono">{row.responseSizeBytes == null ? '—' : formatBytes(row.responseSizeBytes)}</td>
+                    <td className="traffic-cell--mono">{row.source ?? '—'}</td>
+                    <td className="traffic-cell--mono">{row.proxyMode ?? '—'}</td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={COLUMNS.length} className="traffic-empty">
+                      {rows.length === 0 ? 'No traffic recorded yet' : 'No matching requests on this page'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="traffic-pagination">
+          <Button size="sm" variant="secondary" onClick={() => goToPage(page - 1)} disabled={page === 0}>
+            Previous
+          </Button>
+          <span>Page {page + 1} of {totalPages ?? '—'}</span>
+          <Button size="sm" variant="secondary" onClick={() => goToPage(page + 1)} disabled={totalPages === null || page + 1 >= totalPages}>
+            Next
+          </Button>
         </div>
       </Card>
 
