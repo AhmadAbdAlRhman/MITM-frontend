@@ -1,92 +1,78 @@
 .dashboard { display: flex; flex-direction: column; gap: var(--space-xl); }
 
-.page-header { margin-bottom: var(--space-xs); }
-.page-title { font-size: 20px; font-weight: 700; color: var(--color-text-primary); }
-.page-subtitle { font-size: 13px; color: var(--color-text-muted); margin-top: 4px; }
-
-.section-title {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-md);
-}
-
-.dashboard__section { display: flex; flex-direction: column; gap: var(--space-md); }
-
-.dashboard__metrics {
+.status-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--space-md);
 }
 
-.dashboard__metrics--2col {
-  grid-template-columns: 1fr 1fr;
-}
+.status-cards__item { display: flex; min-width: 0; }
+.status-cards__item > .metric-card { flex: 1; }
 
-.dashboard__json {
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  font-size: 12px;
-  color: var(--color-green);
-  overflow-x: auto;
-  line-height: 1.6;
-}
-
-.dashboard__error-banner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  background: var(--color-red-dim);
-  border: 1px solid rgba(255, 71, 87, 0.3);
-  border-radius: var(--radius-md);
-  color: var(--color-red);
-  font-size: 13px;
-}
-
-.dashboard__two-col {
+.dashboard__bottom {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xl);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
 }
 
-.dashboard__activity {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+.dashboard__note {
+  margin-top: var(--space-md);
+  font-size: 12px;
+  color: var(--color-text-muted);
 }
+
+.dashboard__stale { margin: var(--space-sm) 0; font-size: 12px; color: var(--color-yellow); }
+.dashboard__empty { color: var(--color-text-secondary); text-align: center; padding: var(--space-lg) 0; }
+
+.activity-list { list-style: none; }
 
 .activity-item {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-md);
+  align-items: center;
+  gap: var(--space-sm);
   padding: var(--space-sm) 0;
   border-bottom: 1px solid var(--color-border);
 }
 
 .activity-item:last-child { border-bottom: none; }
 
-.activity-item__time {
-  font-size: 11px;
+.activity-item__path {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-mono);
-  color: var(--color-text-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
-.activity-item__event {
+.activity-item__time { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; }
+
+.quick-actions { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.quick-actions__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
   font-size: 13px;
-  color: var(--color-text-secondary);
+  transition: border-color var(--transition-fast);
 }
 
-.activity-item--success .activity-item__event { color: var(--color-green); }
-.activity-item--warning .activity-item__event { color: var(--color-yellow); }
-.activity-item--error   .activity-item__event { color: var(--color-red); }
+.quick-actions__item:hover { border-color: var(--color-accent); }
 
 @media (max-width: 900px) {
-  .dashboard__two-col { grid-template-columns: 1fr; }
-  .dashboard__metrics--2col { grid-template-columns: 1fr; }
+  .status-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard__bottom { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .status-cards { grid-template-columns: minmax(0, 1fr); }
+  .activity-item__time { display: none; }
 }

@@ -81,3 +81,23 @@
   .topbar__proxy-mode { display: none; }
   .topbar { padding: 0 var(--space-md); }
 }
+
+.topbar__left { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+
+.topbar__conn--unknown {
+  color: var(--color-yellow);
+  background: var(--color-yellow-dim);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.topbar__menu {
+  display: none;
+  background: none;
+  border: 0;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+  .topbar__menu { display: flex; }
+  .topbar__title { display: none; }
+}

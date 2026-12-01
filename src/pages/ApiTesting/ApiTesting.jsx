@@ -10,6 +10,8 @@ const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'
 
 const PRESET_ENDPOINTS = [
   { label: 'Health Check', method: 'GET', path: '/health' },
+  { label: 'Traffic Records', method: 'GET', path: '/traffic?limit=20&offset=0' },
+  { label: 'Traffic Statistics', method: 'GET', path: '/traffic/stats' },
 ];
 
 function parseHeaders(headerStr) {

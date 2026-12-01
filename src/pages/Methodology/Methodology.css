@@ -6,7 +6,7 @@
   gap: var(--space-sm);
   padding: var(--space-md);
   background: var(--color-accent-dim);
-  border: 1px solid rgba(0,212,255,0.25);
+  border: 1px solid rgba(56, 189, 248, 0.25);
   border-radius: var(--radius-md);
   font-size: 12px;
   color: var(--color-accent);
@@ -14,18 +14,6 @@
 }
 
 .methodology__sections { display: flex; flex-direction: column; gap: var(--space-md); }
-
-.methodology__section-body {
-  display: flex;
-  gap: var(--space-lg);
-  align-items: flex-start;
-}
-
-.methodology__section-icon {
-  color: var(--color-accent);
-  flex-shrink: 0;
-  margin-top: 2px;
-}
 
 .methodology__list {
   list-style: none;
@@ -49,45 +37,4 @@
   left: 0;
   color: var(--color-accent);
   font-weight: 700;
-}
-
-.methodology__diagram {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-  padding: var(--space-xl) 0;
-}
-
-.diagram-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: var(--space-md) var(--space-xl);
-  border-radius: var(--radius-lg);
-  border: 1px solid;
-  min-width: 160px;
-  text-align: center;
-}
-
-.diagram-box span { font-size: 13px; font-weight: 600; }
-.diagram-box small { font-size: 11px; font-family: var(--font-mono); }
-
-.diagram-box--blue  { background: var(--color-accent-dim);  color: var(--color-accent); border-color: rgba(0,212,255,0.3); }
-.diagram-box--red   { background: var(--color-red-dim);     color: var(--color-red);    border-color: rgba(255,71,87,0.3); }
-.diagram-box--green { background: var(--color-green-dim);   color: var(--color-green);  border-color: rgba(0,255,136,0.3); }
-
-.diagram-arrow {
-  font-size: 24px;
-  color: var(--color-text-muted);
-}
-
-.methodology__diagram-note {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  text-align: center;
-  margin-top: var(--space-md);
-  line-height: 1.6;
 }

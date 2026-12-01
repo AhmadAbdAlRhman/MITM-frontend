@@ -15,9 +15,9 @@ const navItems = [
   { to: '/methodology',  icon: BookOpen,        label: 'Methodology' },
 ];
 
-export default function Sidebar({ collapsed, onToggle }) {
+export default function Sidebar({ collapsed, onToggle, mobileOpen, onNavigate }) {
   return (
-    <aside className={`sidebar ${collapsed ? 'sidebar--collapsed' : ''}`}>
+    <aside className={`sidebar ${collapsed ? 'sidebar--collapsed' : ''} ${mobileOpen ? 'sidebar--mobile-open' : ''}`}>
       <div className="sidebar__logo">
         <Shield size={22} className="sidebar__logo-icon" />
         {!collapsed && (
@@ -41,6 +41,9 @@ export default function Sidebar({ collapsed, onToggle }) {
             key={to}
             to={to}
             end={to === '/'}
+            onClick={onNavigate}
+            title={label}
+            aria-label={label}
             className={({ isActive }) =>
               `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`
             }
@@ -53,7 +56,7 @@ export default function Sidebar({ collapsed, onToggle }) {
 
       {!collapsed && (
         <div className="sidebar__footer">
-          <span className="sidebar__footer-text">Research Environment</span>
+          <span className="sidebar__footer-text">Data exposure in a TLS-Terminating Reverse Proxy</span>
           <span className="sidebar__footer-version">v1.0.0</span>
         </div>
       )}

@@ -1,34 +1,15 @@
-import { Shield, ShieldOff, Server, Eye, Lock, Unlock } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import Card from '../../components/common/Card';
-import MetricCard from '../../components/common/MetricCard';
 import StatusBadge from '../../components/common/StatusBadge';
+import NetworkPath from '../../components/lab/NetworkPath';
+import { THESIS_TITLE, OBSERVATION_POINTS } from '../../config/lab';
 import './MitmAnalysis.css';
 
-const PROXY_MODES = [
-  {
-    id: 'reverse',
-    title: 'Reverse Proxy Mode',
-    icon: Server,
-    description: 'Requests are forwarded through a Kali Linux reverse proxy. The client communicates with the proxy, which relays to the target backend.',
-    status: 'Pending configuration',
-    color: 'yellow',
-  },
-  {
-    id: 'transparent',
-    title: 'Transparent Proxy Mode',
-    icon: Eye,
-    description: 'Network-level interception via iptables/nftables rules on the lab gateway. The client is unaware of the proxy presence.',
-    status: 'Pending configuration',
-    color: 'yellow',
-  },
-];
-
-const TLS_COMPARISON = [
-  { aspect: 'Data in Transit',  http: 'Plaintext — fully visible to proxy', https: 'Encrypted — requires MITM cert' },
-  { aspect: 'Authentication',   http: 'No server verification',              https: 'Server certificate validates identity' },
-  { aspect: 'Headers',          http: 'Visible and modifiable',              https: 'Encrypted (TLS 1.2/1.3)' },
-  { aspect: 'Body',             http: 'Fully readable',                      https: 'Encrypted, decryptable with CA cert' },
-  { aspect: 'Lab Interception', http: 'Trivial — no additional setup',       https: 'Requires lab CA installed in client' },
+const COMPARISON = [
+  { aspect: 'HTTP headers', https: 'Encrypted in transit', http: 'Readable on the segment' },
+  { aspect: 'Request and response body', https: 'Encrypted in transit', http: 'Readable on the segment' },
+  { aspect: 'Server identity', https: 'Checked through the certificate chain', http: 'Not verified' },
+  { aspect: 'Connection metadata', https: 'Observable', http: 'Observable' },
 ];
 
 export default function MitmAnalysis() {
@@ -36,88 +17,62 @@ export default function MitmAnalysis() {
     <div className="mitm-analysis">
       <div className="page-header">
         <h2 className="page-title">MITM Analysis</h2>
-        <p className="page-subtitle">Authorized laboratory proxy status and traffic interception research</p>
+        <p className="page-subtitle">{THESIS_TITLE}</p>
       </div>
 
       <div className="mitm-analysis__notice">
         <Shield size={16} />
         <div>
-          <strong>Authorized Research Environment Only.</strong> This interface monitors an authorized
-          Kali Linux proxy operating within the isolated lab network. No real-world traffic is intercepted.
-          Proxy status below reflects live backend integration state.
+          <strong>Authorized Research Environment Only.</strong>{' '}
+          The proxy is part of an isolated laboratory network and handles synthetic data.
         </div>
       </div>
 
-      {/* Proxy Status */}
-      <section>
-        <h3 className="section-title">Proxy Status</h3>
-        <div className="mitm-analysis__metrics">
-          <MetricCard icon={Server}   label="Proxy Status" value="Unknown" color="yellow" sub="Requires /api/proxy/status endpoint" />
-          <MetricCard icon={Eye}      label="Active Mode"  value="—"       color="accent" sub="Pending backend integration" />
-          <MetricCard icon={Shield}   label="Requests Monitored" value="—" color="purple" sub="Pending backend integration" />
-          <MetricCard icon={Lock}     label="TLS Intercept" value="—"      color="yellow" sub="Requires lab CA configuration" />
-        </div>
-      </section>
-
-      {/* Backend integration placeholder */}
-      <Card
-        title="Proxy Status Integration"
-        badge={<span className="placeholder-badge">Integration Placeholder</span>}
-      >
-        <div className="mitm-analysis__placeholder">
-          <ShieldOff size={32} className="placeholder-icon" />
-          <p>Live proxy status requires the backend <code>/api/proxy/status</code> endpoint.</p>
-          <p>Once available, this panel will display:</p>
-          <ul>
-            <li>Current proxy mode (reverse / transparent)</li>
-            <li>Proxy uptime and connection count</li>
-            <li>TLS certificate chain status</li>
-            <li>Monitored request queue size</li>
-          </ul>
-        </div>
+      <Card title="Reverse Proxy Traffic Path" subtitle="TLS ends at the proxy; the request is forwarded to the backend over HTTP">
+        <NetworkPath />
       </Card>
 
-      {/* Proxy Modes */}
       <section>
-        <h3 className="section-title">Experimental Proxy Modes</h3>
-        <div className="mitm-analysis__modes">
-          {PROXY_MODES.map(mode => (
-            <Card
-              key={mode.id}
-              title={mode.title}
-              badge={<StatusBadge status="warning" label={mode.status} />}
-            >
-              <div className="mode-card">
-                <mode.icon size={32} className={`mode-card__icon mode-card__icon--${mode.color}`} />
-                <p className="mode-card__description">{mode.description}</p>
-              </div>
-            </Card>
+        <h3 className="section-title">Where data can be observed</h3>
+        <ol className="mitm-analysis__points">
+          {OBSERVATION_POINTS.map((point, i) => (
+            <li key={point.id}>
+              <Card>
+                <span className="mitm-analysis__step">{i + 1}</span>
+                <h4>{point.label}</h4>
+                <StatusBadge status={point.encrypted ? 'active' : 'error'} label={point.encrypted ? 'Encrypted' : 'Plaintext'} />
+                <p>{point.expectedVisibility}</p>
+              </Card>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
-      {/* HTTP vs HTTPS Comparison */}
-      <Card title="HTTP vs HTTPS — Interception Comparison">
+      <Card title="HTTPS and HTTP segments compared">
         <div className="comparison-table-wrap">
-          <table className="comparison-table" aria-label="HTTP vs HTTPS comparison">
+          <table className="comparison-table" aria-label="HTTPS and HTTP segments">
             <thead>
-              <tr>
-                <th>Aspect</th>
-                <th><Unlock size={12} style={{verticalAlign:'middle', marginRight:4}} />HTTP</th>
-                <th><Lock size={12} style={{verticalAlign:'middle', marginRight:4}} />HTTPS</th>
-              </tr>
+              <tr><th>Aspect</th><th>HTTPS (Client → Proxy)</th><th>HTTP (Proxy → Backend)</th></tr>
             </thead>
             <tbody>
-              {TLS_COMPARISON.map(row => (
+              {COMPARISON.map(row => (
                 <tr key={row.aspect}>
                   <td className="comparison-table__aspect">{row.aspect}</td>
-                  <td className="comparison-table__http">{row.http}</td>
-                  <td className="comparison-table__https">{row.https}</td>
+                  <td>{row.https}</td>
+                  <td>{row.http}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      </Card>
+
+      <Card title="Scope of the claim">
+        <p className="mitm-analysis__scope">
+          Plaintext inside the proxy is an expected result of TLS termination, not a flaw in TLS. Observing the
+          proxy-to-backend segment requires access to that network segment. These are expected properties of the
+          design; observed results are recorded separately under Experiments and Data Leakage.
+        </p>
       </Card>
     </div>
   );
