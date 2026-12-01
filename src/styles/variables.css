@@ -8,24 +8,24 @@
   --color-border: #1e2d45;
   --color-border-light: #243550;
 
-  --color-accent: #00d4ff;
-  --color-accent-dim: rgba(0, 212, 255, 0.15);
-  --color-accent-hover: #33ddff;
+  --color-accent: #38bdf8;
+  --color-accent-dim: rgba(56, 189, 248, 0.12);
+  --color-accent-hover: #7dd3fc;
 
-  --color-green: #00ff88;
-  --color-green-dim: rgba(0, 255, 136, 0.15);
-  --color-red: #ff4757;
-  --color-red-dim: rgba(255, 71, 87, 0.15);
-  --color-yellow: #ffa502;
-  --color-yellow-dim: rgba(255, 165, 2, 0.15);
-  --color-purple: #7b68ee;
-  --color-purple-dim: rgba(123, 104, 238, 0.15);
+  --color-green: #34d399;
+  --color-green-dim: rgba(52, 211, 153, 0.12);
+  --color-red: #f87171;
+  --color-red-dim: rgba(248, 113, 113, 0.12);
+  --color-yellow: #fbbf24;
+  --color-yellow-dim: rgba(251, 191, 36, 0.12);
+  --color-purple: #a5b4fc;
+  --color-purple-dim: rgba(165, 180, 252, 0.12);
   --color-orange: #ff6b35;
 
   --color-text-primary: #e8eaf6;
-  --color-text-secondary: #8899bb;
-  --color-text-muted: #4a5a7a;
-  --color-text-accent: #00d4ff;
+  --color-text-secondary: #9aabc9;
+  --color-text-muted: #6b7c9e;
+  --color-text-accent: #38bdf8;
 
   /* Typography */
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
@@ -46,14 +46,14 @@
   --radius-xl: 16px;
 
   /* Shadows */
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
-  --shadow-elevated: 0 8px 40px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 20px rgba(0, 212, 255, 0.15);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-glow: none;
 
   /* Layout */
   --sidebar-width: 240px;
   --topbar-height: 60px;
-  --content-max-width: 1400px;
+  --content-max-width: 1200px;
 
   /* Transitions */
   --transition-fast: 150ms ease;

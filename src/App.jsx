@@ -19,7 +19,7 @@ export default function App() {
         <Route
           path="/"
           element={
-            <MainLayout healthStatus={status} onRefreshHealth={refresh} />
+            <MainLayout healthStatus={status} loading={loading} error={error} onRefreshHealth={refresh} />
           }
         >
           <Route index element={<Dashboard healthStatus={status} loading={loading} error={error} />} />

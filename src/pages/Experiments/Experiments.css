@@ -1,71 +1,26 @@
-.experiments { display: flex; flex-direction: column; gap: var(--space-xl); }
+.experiments { display: flex; flex-direction: column; gap: var(--space-lg); }
 
 .experiments__toolbar { display: flex; gap: var(--space-sm); }
 
-.experiments-table-wrap { overflow-x: auto; }
+.experiments__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
 
-.experiments-table {
-  width: 100%;
-  border-collapse: collapse;
+.experiment-card { display: flex; min-width: 0; }
+.experiment-card > .card { flex: 1; }
+
+.experiment-card__text { font-size: 13px; margin: var(--space-xs) 0 var(--space-md); }
+.experiment-card__text--empty { color: var(--color-yellow); }
+
+.experiment-card__meta {
+  margin-top: var(--space-sm);
   font-size: 12px;
-}
-
-.experiments-table th {
-  text-align: left;
-  padding: var(--space-sm) var(--space-md);
-  color: var(--color-text-muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.experiments-table td {
-  padding: var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--color-border);
-  vertical-align: middle;
-}
-
-.exp-row { cursor: pointer; transition: background var(--transition-fast); }
-.exp-row:hover { background: var(--color-bg-elevated); }
-.exp-row--selected { background: var(--color-accent-dim); }
-
-.mode-pill {
-  display: inline-block;
-  padding: 2px 8px;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  font-size: 11px;
   color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }
 
-.protocol-pill {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  font-family: var(--font-mono);
-}
-
-.protocol-pill--http  { background: var(--color-red-dim);    color: var(--color-red); }
-.protocol-pill--https { background: var(--color-green-dim);  color: var(--color-green); }
-
-.text-red   { color: var(--color-red); font-size: 12px; }
-.text-green { color: var(--color-green); font-size: 12px; }
-
-.code-block {
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-green);
-  overflow-x: auto;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  max-height: 350px;
-  overflow-y: auto;
+@media (max-width: 1100px) {
+  .experiments__grid { grid-template-columns: minmax(0, 1fr); }
 }

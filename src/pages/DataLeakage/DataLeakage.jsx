@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Search, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
+import StatusBadge from '../../components/common/StatusBadge';
+import ExposureComparison from './ExposureComparison';
 import './DataLeakage.css';
 
 // Synthetic patterns for lab-only analysis
@@ -77,25 +79,26 @@ export default function DataLeakage() {
       <div className="page-header">
         <h2 className="page-title">Data Leakage Analysis</h2>
         <p className="page-subtitle">
-          Controlled analysis of synthetic laboratory data for sensitive pattern detection.
+          What synthetic response data can be observed on each part of the path.
           <strong style={{ color: 'var(--color-red)', marginLeft: 6 }}>
             Do not paste real personal or credential data.
           </strong>
         </p>
       </div>
 
+      <ExposureComparison />
+
       <div className="data-leakage__notice">
         <AlertTriangle size={15} />
-        This analyzer operates on <strong>synthetic lab data only</strong>. Pattern matching runs
-        entirely in the browser. No data is transmitted during local analysis.
-        Backend integration (<code>/api/analysis/scan</code>) is available for server-side analysis.
+        The analyzer below checks pasted synthetic text; it does not capture network traffic.
+        Pattern matching runs entirely in the browser and nothing is transmitted.
       </div>
 
       {/* Input */}
       <Card
         title="Payload Input"
         subtitle="Paste synthetic lab payload below"
-        badge={<span className="demo-badge">Synthetic Data</span>}
+        badge={<StatusBadge status="warning" label="Synthetic data" />}
         actions={
           <Button icon={Search} onClick={runAnalysis} disabled={!input.trim()}>
             Analyze

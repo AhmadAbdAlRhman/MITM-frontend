@@ -1,8 +1,8 @@
 # DataLeak Impact Lab — Frontend
 
-A professional cybersecurity research dashboard for the DataLeak Impact Lab project.
-Built with React + Vite, it connects to an existing Node.js/Express backend and visualizes
-traffic interception experiments performed via an authorized Kali Linux proxy.
+Research dashboard for the thesis *Evaluating Data Exposure Risks in TLS-Terminating Reverse Proxy
+Architectures*. Built with React + Vite, it connects to an existing Node.js/Express backend in an
+isolated laboratory.
 
 ---
 
@@ -13,7 +13,6 @@ traffic interception experiments performed via an authorized Kali Linux proxy.
 | Framework | React 19 + Vite 8 |
 | Routing | React Router v7 |
 | HTTP Client | Axios |
-| Charts | Recharts |
 | Icons | Lucide React |
 | Styling | Plain CSS (CSS variables, no Tailwind) |
 | Testing | Vitest + Testing Library |
@@ -24,13 +23,13 @@ traffic interception experiments performed via an authorized Kali Linux proxy.
 
 | Route | Page |
 |---|---|
-| `/` | Security Dashboard — backend health, system status, charts |
-| `/api-testing` | API Testing Lab — HTTP method selector, request builder, response viewer |
-| `/traffic` | Traffic Monitor — captured request log with filters |
-| `/mitm` | MITM Analysis — proxy status, HTTP vs HTTPS comparison |
-| `/data-leakage` | Data Leakage Analysis — sensitive pattern detection on synthetic data |
-| `/experiments` | Experiment Results — history table, comparison charts, CSV/JSON export |
-| `/methodology` | Research Methodology — objectives, architecture, attack scenarios |
+| `/` | Security Overview: lab status, network path, recent activity, quick actions |
+| `/api-testing` | API Testing Lab: send requests and view real responses |
+| `/traffic` | Traffic Monitor: backend traffic records, statistics, filters, pagination |
+| `/mitm` | MITM Analysis: TLS termination path and observation points |
+| `/data-leakage` | Data Leakage: segment comparison and a local pattern analyzer |
+| `/experiments` | Experiments A–C: expected and actual results |
+| `/methodology` | Research methodology, limitations, defences, future work |
 
 ---
 
@@ -87,7 +86,7 @@ npm run test:watch  # Watch mode
 npm run test:ui     # Browser UI
 ```
 
-18 tests covering utility functions, components, and API services.
+Tests cover utilities, components, pages and routes.
 
 ---
 
@@ -142,36 +141,52 @@ server {
 
 ## Backend Integration
 
-The frontend expects the following verified endpoint:
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/health` | GET | Backend + DB status |
-
-The following endpoints are **integration placeholders** — they activate automatically once the backend provides them:
+Endpoints the interface uses:
 
 | Endpoint | Used by |
 |---|---|
-| `/api/traffic` | Traffic Monitor |
-| `/api/traffic/stats` | Dashboard charts |
-| `/api/proxy/status` | MITM Analysis |
-| `/api/proxy/requests` | MITM Analysis |
-| `/api/experiments` | Experiment Results |
-| `/api/analysis/scan` | Data Leakage (server-side) |
+| `GET /api/health` | Header, Dashboard, API Testing |
+| `GET /api/traffic` | Dashboard, Traffic Monitor, API Testing |
+| `GET /api/traffic/stats` | Traffic Monitor, API Testing |
+
+Endpoints still needed from the backend (**not called yet**; the matching values show `Unknown`):
+
+| Endpoint | Expected shape |
+|---|---|
+| `GET /api/lab/status` | `{ proxy: { status, checkedAt }, tls: { status, checkedAt } }`, checked by the backend |
+| `GET /api/experiments` | Same fields as the evidence file below |
+| `GET /api/events` | `[{ timestamp, type, message }]` |
+
+The browser must be allowed by the backend CORS configuration (the frontend origin only).
 
 ---
 
-## Proxy Integration Architecture
+## Recording Experiment Evidence
 
-```
-[React Frontend] --> [Direct Mode]        --> [Backend :8080]
-                 --> [Reverse Proxy Mode]  --> [Kali :8888] --> [Backend :8080]
-                 --> [Transparent Mode]   --> (iptables via Kali) --> [Backend :8080]
+Results are shown only after you add them to `src/data/experimentEvidence.json`:
+
+```json
+[
+  {
+    "experimentId": "C",
+    "actualResult": "<what actually happened>",
+    "outcome": "as-expected",
+    "completedAt": "<ISO date, e.g. 2026-12-01T10:00:00Z>",
+    "evidence": "<command and output, or capture file name>",
+    "observations": [
+      { "segment": "proxy-backend", "note": "<what was readable>" }
+    ]
+  }
+]
 ```
 
-Switch modes via `VITE_PROXY_MODE` in `.env`.
-The frontend does **not** perform network interception — that is handled entirely by the authorized
-Kali Linux proxy infrastructure on the lab network.
+- `experimentId`: `B` or `C`. Experiment A stays `Planned` until `implemented: true` is set in `src/config/lab.js`.
+- `actualResult`, `completedAt` and `evidence` are required; otherwise the record is ignored.
+- `outcome`: `as-expected` or `not-as-expected`.
+- `segment`: `client-proxy`, `inside-proxy` or `proxy-backend`.
+- Rebuild (or let Vite reload) after editing.
+
+**This file is shipped with the frontend. Never put passwords, keys or real personal data in it.**
 
 ---
 

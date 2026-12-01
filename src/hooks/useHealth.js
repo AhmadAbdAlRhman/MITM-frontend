@@ -15,7 +15,9 @@ export function useHealth(intervalMs = 30000) {
       setLastChecked(new Date());
     } catch (err) {
       setError(err.message || 'Connection failed');
-      setStatus(null);
+      // The backend answers 500 with a health body when only the database is down.
+      const body = err.response?.data;
+      setStatus(typeof body?.database === 'string' ? body : null);
     } finally {
       setLoading(false);
     }

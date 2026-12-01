@@ -163,3 +163,9 @@
     transform: translateX(0);
   }
 }
+
+.sidebar__footer-text { line-height: 1.5; }
+
+@media (max-width: 768px) {
+  .sidebar__toggle { display: none; }
+}
